@@ -27,12 +27,6 @@ section.chapter{border-top:1px solid var(--line);padding:36px 0 44px}.prose{max-
 <p class="lede">Using a digital twin and a little computer vision to check a projection map in a single frame.</p>
 <p class="note">I can’t share the specifics of the original project, so I’m going to use a basketball to explain how it worked. All the images and demo data here are synthetic.</p>
 <figure class="hero-art"><div class="figure-frame"><canvas id="heroCanvas" width="960" height="330" role="img" aria-label="Synthetic reference and observed views of a moving basketball, with projected dots and displacement vectors">Diagram: reference and observed points on a tracked basketball.</canvas></div><figcaption class="caption">A digital twin provides a reference for the same instant, even when the physical surface is moving. The residual error is measured in image space.</figcaption></figure>
-<div class="metrics">
-<div><strong>¼ sec.</strong><span>Example acquisition window</span></div>
-<div><strong>≈140</strong><span>Example features per observation</span></div>
-<div><strong>1–100</strong><span>Continuous alignment health score</span></div>
-<div><strong>Daily</strong><span>Production operational use</span></div>
-</div>
 <div class="contents" aria-label="Case study sections"><a href="#challenge">The challenge</a><a href="#registration">Camera registration</a><a href="#extraction">Feature extraction</a><a href="#matching">Correspondence &amp; scoring</a><a href="#validation">Validation</a></div>
 </header>
 
