@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Will Carlson explores single-frame projection alignment verification with camera pose estimation, a digital twin, and spatial feature correspondence.">
+<meta name="theme-color" content="#f8f7f2">
+<title>Single-frame projection alignment verification — Will Carlson</title>
+<style>
+:root{--paper:#f8f7f2;--ink:#242b2b;--muted:#565b55;--red:#a9442c;--line:#aaa99f;--soft:#e9e7df;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif;--blue:#397eaa;--green:#276d46}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--sans)}a{color:var(--red);text-underline-offset:4px}a:hover{color:var(--ink)}:focus-visible{outline:2px solid var(--red);outline-offset:4px}button,input{font:inherit}.shell{width:min(1020px,calc(100% - 88px));margin:auto}.site-header{padding:37px 0 21px;border-bottom:2px solid var(--ink);display:flex;align-items:flex-end;justify-content:space-between;gap:28px}.byline{display:flex;flex-direction:column;line-height:1.2;gap:2px}.brand{font:700 31px/1.1 var(--serif);letter-spacing:-1.3px;text-decoration:none;color:var(--ink)}.brand span{color:var(--red)}.subtitle{font-size:12px;color:var(--muted);padding-top:6px}nav{display:flex;gap:25px;font-size:15px;white-space:nowrap;padding-bottom:3px}nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}.skip{position:absolute;top:-100px;left:18px;background:var(--ink);color:var(--paper);padding:9px 14px;z-index:5}.skip:focus{top:12px}
+h1,h2,h3,p,figure{margin:0}h1{font:400 clamp(45px,6.5vw,78px)/1.01 var(--serif);letter-spacing:-.062em;max-width:950px;margin:14px 0 22px}h1 em{color:var(--red);font-weight:400}h2{font:400 clamp(30px,4.2vw,43px)/1.12 var(--serif);letter-spacing:-.036em;margin-bottom:15px}h3{font:400 25px/1.2 var(--serif);letter-spacing:-.02em;margin:24px 0 9px}.kicker{font:600 12px/1.4 "Courier New",monospace;letter-spacing:.055em;text-transform:uppercase;color:var(--red)}.hero{padding:42px 0 28px}.lede{font:400 clamp(19px,2.2vw,23px)/1.5 var(--serif);max-width:790px}.note{color:var(--muted);font-size:14px;line-height:1.55}.hero .note{margin-top:16px;max-width:800px}.hero-art{margin:27px 0 15px;display:block}.figure-frame{background:#202827;padding:12px;border:1px solid #aaa99f;box-shadow:3px 4px 0 #dedbd2}.hero-art canvas{display:block;width:100%;height:auto}.metrics{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;padding:21px 0;margin-top:24px}.metrics strong{display:block;font:400 clamp(26px,3.5vw,40px)/1 var(--serif);letter-spacing:-.035em;color:var(--red);margin-bottom:6px}.metrics span{display:block;font-size:13px;line-height:1.4;color:var(--muted)}.contents{display:flex;flex-wrap:wrap;gap:9px 18px;padding:18px 0 10px;font-size:14px}.contents a{font-weight:700}
+section.chapter{border-top:1px solid var(--line);padding:36px 0 44px}.prose{max-width:760px}.prose p+p{margin-top:14px}.prose ul{padding-left:22px;margin:15px 0}.prose li{margin-bottom:7px}.split{display:grid;grid-template-columns:1fr .85fr;gap:26px;align-items:start;margin:20px 0 0}.split>div{min-width:0}.diagram{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:790px;margin:24px auto 0}.diagram .block{padding:12px 15px;text-align:center;background:#fffefa;border:1px solid #c8c6ba;line-height:1.3}.diagram strong{font-size:15px}.diagram span{display:block;font-size:12px;color:var(--muted);margin-top:5px}.diagram .full{grid-column:1/-1}.diagram .arrow{text-align:center;line-height:1;color:var(--red);font-size:20px}.equation{background:#eeece4;border-left:2px solid var(--red);padding:15px 18px;margin:19px 0;color:var(--ink);font:18px/1.6 var(--serif);overflow-x:auto}.equation small{display:block;color:var(--muted);font:13px/1.4 var(--sans);margin-top:5px}.equation .matrix{display:inline-grid;grid-template-columns:auto auto auto;gap:0 12px;vertical-align:middle;border-left:1px solid;border-right:1px solid;padding:1px 8px;margin:0 4px;text-align:center}.matrix.cols2{grid-template-columns:auto auto}.demo{margin-top:24px;background:#fffefa;border:1px solid #c8c6ba;box-shadow:2px 3px 0 #dedbd2;padding:21px;min-width:0}.demo-head{display:flex;gap:15px;align-items:start;justify-content:space-between;margin-bottom:12px}.demo-head h3{margin:0 0 4px;font-size:26px}.demo-head p{font-size:14px;color:var(--muted);max-width:640px}.badge{font:600 11px/1.4 "Courier New",monospace;letter-spacing:.03em;color:var(--red);border:1px solid #c8c6ba;padding:5px 8px;white-space:nowrap}.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.views.three{grid-template-columns:repeat(3,minmax(0,1fr))}.view{min-width:0}.view canvas{display:block;width:100%;height:auto;background:#202827;border:1px solid #49504b}.view-name{font-weight:700;font-size:13px;margin:0 0 4px}.caption{margin:9px 0 0;font:italic 13px/1.45 var(--serif);color:var(--muted)}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 23px;margin-top:17px}.control label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;line-height:1.3}.control output{font:13px/1.5 "Courier New",monospace;white-space:nowrap;color:var(--red)}input[type=range]{display:block;width:100%;accent-color:var(--red);margin:9px 0 3px;cursor:pointer}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{cursor:pointer;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px}button:hover{border-color:var(--red);color:var(--red)}button.primary{background:var(--red);border-color:var(--red);color:white}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px;padding:16px 0 1px;border-top:1px solid #dad8ce}.stats .stat{min-width:0}.stats .value{font:400 clamp(23px,3.5vw,34px)/1 var(--serif);letter-spacing:-.035em;display:block;white-space:nowrap}.stats .label{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px;display:block}.score.pass{color:var(--green)}.score.fail{color:var(--red)}.score-track{height:9px;position:relative;margin:13px 0 7px;background:#ddd9ce;overflow:visible}.score-track span{display:block;background:var(--green);height:100%;width:100%}.score-track i{position:absolute;left:79.8%;height:15px;top:-3px;border-left:2px solid var(--ink)}.score-labels{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;position:relative;height:36px}.score-labels span:nth-child(2){position:absolute;left:79.8%;transform:translateX(-50%);text-align:center;white-space:nowrap;top:17px}.legend{display:flex;flex-wrap:wrap;gap:7px 16px;font-size:12px;color:var(--muted);margin-top:8px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--swatch)}.kernels{display:flex;gap:20px;flex-wrap:wrap;padding:12px 0}.kernels table{border-collapse:collapse;text-align:center;min-width:115px;font:15px/1.5 "Courier New",monospace}.kernels caption{font:700 13px/1.4 var(--sans);margin-bottom:5px;text-align:left}.kernels td{width:35px;height:30px;border:1px solid #ccc9bd}.kernels .minus{background:#d9e8f0}.kernels .plus{background:#f0d9ca}.comparison{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}.comparison th,.comparison td{border-bottom:1px solid #d4d1c6;padding:10px 13px;text-align:left;vertical-align:top}.comparison th{font:600 12px/1.4 "Courier New",monospace;text-transform:uppercase;color:var(--red)}.comparison td:first-child{font-weight:700;min-width:120px}.back{font-size:14px;font-weight:700}.footer{border-top:1px solid var(--line);padding:17px 0 37px;display:flex;justify-content:space-between;gap:15px;font-size:12px;color:var(--muted)}
+@media(max-width:800px){.shell{width:calc(100% - 54px)}.split{grid-template-columns:1fr;gap:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.views.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.shell{width:calc(100% - 36px)}.site-header{padding:25px 0 17px;flex-direction:column;align-items:start;gap:17px}.brand{font-size:28px}nav{font-size:14px;gap:23px}.hero{padding:30px 0 20px}section.chapter{padding:28px 0 34px}.demo{padding:13px}.demo-head{display:block}.badge{display:inline-block;margin:5px 0 10px}.views{gap:8px}.view-name{min-height:3em;line-height:1.35}.views.three{grid-template-columns:1fr 1fr}.views.three .view:last-child{grid-column:1/-1;max-width:60%;margin:0 auto;width:60%}.controls{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.footer{flex-wrap:wrap}.comparison th,.comparison td{padding:8px 6px}.comparison td:first-child{min-width:0}.hero-art .figure-frame{padding:5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<header class="site-header"><div class="byline"><a class="brand" href="index.html">Will Carlson<span>.</span></a><span class="subtitle">creative technologist &amp; systems architect</span></div><nav aria-label="Main navigation"><a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="resume.html">Résumé</a><a href="index.html#contact">Contact</a></nav></header>
+<main id="main">
+<header class="hero">
+<p class="kicker">Technical case study / Computer vision &amp; show systems R&amp;D</p>
+<h1>Is the projection still <em>in alignment?</em></h1>
+<p class="lede">Using a digital twin and a little computer vision to check a projection map in a single frame.</p>
+<p class="note">I can’t share the specifics of the original project, so I’m going to use a basketball to explain how it worked. All the images and demo data here are synthetic.</p>
+<figure class="hero-art"><div class="figure-frame"><canvas id="heroCanvas" width="960" height="330" role="img" aria-label="Synthetic reference and observed views of a moving basketball, with projected dots and displacement vectors">Diagram: reference and observed points on a tracked basketball.</canvas></div><figcaption class="caption">A digital twin provides a reference for the same instant, even when the physical surface is moving. The residual error is measured in image space.</figcaption></figure>
+<div class="metrics">
+<div><strong>¼ sec.</strong><span>Example acquisition window</span></div>
+<div><strong>≈140</strong><span>Example features per observation</span></div>
+<div><strong>1–100</strong><span>Continuous alignment health score</span></div>
+<div><strong>Daily</strong><span>Production operational use</span></div>
+</div>
+<div class="contents" aria-label="Case study sections"><a href="#challenge">The challenge</a><a href="#registration">Camera registration</a><a href="#extraction">Feature extraction</a><a href="#matching">Correspondence &amp; scoring</a><a href="#validation">Validation</a></div>
+</header>
+
+<section id="challenge" class="chapter">
+<div class="prose">
+<h2>The problem with a static reference</h2>
+<p>Imagine trying to projection-map a basketball while two people are tossing it back and forth. You can track the ball in 3D and update the projection as it moves. But how do you actually know the projection is still in the right place? Now give yourself about a quarter of a second to check.</p>
+<p>Normally, you could take a photo when everything is aligned and compare it with a new one. That doesn’t work very well when the object is moving, rotating, and even changing shape. It may never look exactly the same twice.</p>
+<p>I wanted something that could take a single picture, give us a number we could log throughout the day, and tell us when it was time to recalibrate.</p>
+<p>The trick was to take two pictures at the same time: one with a real camera, and one with a virtual camera looking at a digital twin. A hardware trigger coordinated the capture. We had a few seconds afterward to do the math.</p>
+</div>
+<div class="diagram" aria-label="System architecture">
+ <div class="block"><strong>Physical surface</strong><span>Live pose, deformation and projected pattern</span></div><div class="block"><strong>Digital twin</strong><span>Same pose, morph targets and UV pattern</span></div>
+ <div class="arrow">↓</div><div class="arrow">↓</div>
+ <div class="block"><strong>Physical camera</strong><span>Calibrated optics, hardware-triggered capture</span></div><div class="block"><strong>Virtual camera</strong><span>Registered pose and matched projection model</span></div>
+ <div class="arrow full">↓</div><div class="block full"><strong>Two synchronized images</strong><span>Undistortion → feature centroids → assignment → displacement</span></div>
+ <div class="arrow full">↓</div><div class="block full"><strong>Alignment health metric</strong><span>Log the score and flag unacceptable deviations</span></div>
+</div>
+</section>
+
+<section id="registration" class="chapter">
+<div class="prose">
+<h2>Getting the two cameras to agree</h2>
+<p>First, we needed to make sure the real and virtual cameras were looking at the same thing from the same place.</p>
+<p>We calibrated the real camera with a checkerboard to get its intrinsics and lens distortion. We then used a tracked ChArUco board to establish six known 3D points and find their corresponding positions in the camera image.</p>
+<p>This is a Perspective-n-Point (PnP) problem: given known points in 3D and where they appear in a picture, work out the camera’s position and orientation.</p>
+<div class="equation" aria-label="s times image homogeneous coordinates equals K times R t times world homogeneous coordinates">s <span class="matrix cols2" style="grid-template-columns:auto"><span>u</span><span>v</span><span>1</span></span> = K [ R | t ] <span class="matrix cols2" style="grid-template-columns:auto"><span>X</span><span>Y</span><span>Z</span><span>1</span></span><small>K: camera intrinsics · R, t: world-to-camera extrinsics · (u,v): image coordinates · (X,Y,Z): world coordinates</small></div>
+<p>The catch is that PnP gives you a world-to-camera transformation, whereas a virtual camera needs the inverse: C = −R<sup>T</sup>t and a rotation of R<sup>T</sup>. To make things a bit more interesting, the tracking, vision and graphics systems all used different coordinate conventions. A lot of the work was getting axes, handedness and units to agree. A reflection isn’t something you can just put into a rotation quaternion.</p>
+<p>We did this during commissioning and again if the camera moved or the system was maintained. Otherwise, the camera stayed put. We also undistorted its images before comparing them to the virtual ones.</p>
+</div>
+
+<div class="prose">
+<h3>Generating the expected frame</h3>
+<p>The digital twin knew where the object was and how it was deforming, using shape keys to match its shape. We made a pattern of white dots and mapped it onto the surface using UV coordinates. I could then render the expected camera image in code, independently of the physical projection.</p>
+<p>Now when the basketball moves, both pictures should change. What I’m interested in is where they disagree.</p>
+</div>
+</section>
+
+<section id="extraction" class="chapter">
+<div class="prose">
+<h2>Finding the dots</h2>
+<p>Why dots? A structured-light pattern can get pretty messy when parts of a moving object are hidden. A semi-random collection of white dots meant I could lose a few points without losing the whole pattern.</p>
+<p>I started with blob detection, then switched to Sobel filtering. The two little kernels below measure intensity changes along each axis, giving me the edges around the dots.</p>
+<div class="kernels" aria-label="Three by three Sobel operators">
+ <table><caption>Sobel X</caption><tbody><tr><td class="minus">−1</td><td>0</td><td class="plus">1</td></tr><tr><td class="minus">−2</td><td>0</td><td class="plus">2</td></tr><tr><td class="minus">−1</td><td>0</td><td class="plus">1</td></tr></tbody></table>
+ <table><caption>Sobel Y</caption><tbody><tr><td class="minus">−1</td><td class="minus">−2</td><td class="minus">−1</td></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td class="plus">1</td><td class="plus">2</td><td class="plus">1</td></tr></tbody></table>
+</div>
+<div class="equation">G<sub>x</sub> = I ⋆ S<sub>x</sub> &nbsp;&nbsp; G<sub>y</sub> = I ⋆ S<sub>y</sub><br>|G| ≈ |G<sub>x</sub>| + |G<sub>y</sub>| &nbsp;&nbsp; θ = atan2(G<sub>y</sub>, G<sub>x</sub>)<small>Gradient magnitude and direction reveal the edges surrounding each projected dot. ⋆ denotes correlation with the displayed kernels.</small></div>
+<p>From there, I could calculate a centroid for each dot.</p>
+<div class="equation">c<sub>x</sub> = Σ(w<sub>i</sub>x<sub>i</sub>) / Σw<sub>i</sub> &nbsp;&nbsp; c<sub>y</sub> = Σ(w<sub>i</sub>y<sub>i</sub>) / Σw<sub>i</sub><small>One possible weighting is gradient magnitude. The interactive illustration uses this simple estimator, not the original production source code.</small></div>
+<p>The nice thing about a centroid is that it doesn’t have to land on a whole pixel. This gave us subpixel sensitivity under suitable conditions, without spending a lot of time computing features. That doesn’t mean absolute accuracy is guaranteed; the optics and calibration still matter.</p>
+</div>
+<div class="demo" id="sobel-demo">
+ <div class="demo-head"><div><h3>From intensity to a subpixel centroid</h3><p>Move the synthetic dot by a fraction of a pixel and watch how the Sobel filters and centroid respond.</p></div><span class="badge">Synthetic demo</span></div>
+ <div class="views three">
+  <div class="view"><p class="view-name">Input pixels</p><canvas id="sobelInput" width="250" height="250" role="img" aria-label="Synthetic dot raster"></canvas></div>
+  <div class="view"><p class="view-name">Gradient magnitude</p><canvas id="sobelGrad" width="250" height="250" role="img" aria-label="Calculated Sobel magnitude raster"></canvas></div>
+  <div class="view"><p class="view-name">Estimated centroid</p><canvas id="sobelCenter" width="250" height="250" role="img" aria-label="Centroid overlay with subpixel crosshair"></canvas></div>
+ </div>
+ <div class="controls">
+  <div class="control"><label for="dotX">Subpixel X offset <output id="dotXOut"></output></label><input type="range" id="dotX" min="-1" max="1" value=".35" step=".05"></div>
+  <div class="control"><label for="dotY">Subpixel Y offset <output id="dotYOut"></output></label><input type="range" id="dotY" min="-1" max="1" value="-.25" step=".05"></div>
+  <div class="control"><label for="dotBlur">Dot softness <output id="dotBlurOut"></output></label><input type="range" id="dotBlur" min=".6" max="2.6" value="1.25" step=".05"></div>
+ </div>
+ <div class="stats" aria-live="polite"><div class="stat"><span class="value" id="dotEstimate">—</span><span class="label">Estimated offset (px)</span></div><div class="stat"><span class="value" id="dotError">—</span><span class="label">Localization error (px)</span></div></div>
+ <p class="caption">The green crosshair is the estimated center. Error is measured against a known synthetic dot, not production data.</p>
+</div>
+</section>
+
+<section id="matching" class="chapter">
+<div class="prose">
+<h2>Which dot is which?</h2>
+<p>For the basketball example, imagine two lists of roughly 140 points. Neither list tells you which white dot corresponds to which, and some dots might not even be visible.</p>
+<p>I calculated the distance from every reference point to every observed point and wrote a solver using the Hungarian algorithm. Unlike picking each dot’s nearest neighbor, this finds a minimum-cost one-to-one assignment across the whole set.</p>
+<div class="equation">D<sub>ij</sub> = ‖r<sub>i</sub> − t<sub>j</sub>‖<sub>2</sub><br>min<sub>π</sub> Σ<sub>i</sub> D<sub>i,π(i)</sub><small>π represents the assignment; unmatched features must be accounted for when the point sets have different sizes.</small></div>
+<p>Once I knew which dots belonged together, I calculated each displacement vector and used RMS error to reduce them to a single measurement in pixels.</p>
+<div class="equation">d<sub>i</sub> = r<sub>i</sub> − t<sub>π(i)</sub><br>E<sub>RMS</sub> = √( Σ<sub>i</sub> ‖d<sub>i</sub>‖² / N<sub>matched</sub> )<small>A missing-feature adjustment prevents a small set of coincident points from producing a misleadingly healthy score.</small></div>
+<p>I gave each matched dot equal weight and combined RMS error with a missing-dot adjustment to get a score from 1 to 100. Getting that score to mean something useful took a fair bit of trial and error. The aim was a health metric, not a probability.</p>
+</div>
+<div class="demo" id="alignment-demo">
+ <div class="demo-head"><div><h3>Try the one-shot verifier</h3><p>Move or squash the basketball and the reference follows it. Then try shifting the projection or hiding some dots to see what actually brings the score down.</p></div><span class="badge">Synthetic demo</span></div>
+ <div class="views three">
+  <div class="view"><p class="view-name">Expected · digital twin</p><canvas id="refView" width="360" height="300" role="img" aria-label="Expected projected features on a rendered sphere"></canvas></div>
+  <div class="view"><p class="view-name">Observed · physical camera</p><canvas id="testView" width="360" height="300" role="img" aria-label="Observed projected features on a rendered sphere"></canvas></div>
+  <div class="view"><p class="view-name">Assignment &amp; error</p><canvas id="matchView" width="360" height="300" role="img" aria-label="Matched feature locations, measured residual vectors, and missed dots"></canvas></div>
+ </div>
+ <div class="legend"><span style="--swatch:#72bde8">Expected</span><span style="--swatch:#f1a35b">Observed</span><span style="--swatch:#7bd49b">Matched displacement</span><span style="--swatch:#f17d71">Unmatched</span></div>
+ <div class="controls">
+  <div class="control"><label for="ballTurn">Ball rotation (expected) <output id="ballTurnOut"></output></label><input type="range" id="ballTurn" min="-65" max="65" step="1" value="15"></div>
+  <div class="control"><label for="ballMove">Ball position (expected) <output id="ballMoveOut"></output></label><input type="range" id="ballMove" min="-55" max="55" step="1" value="0"></div>
+  <div class="control"><label for="ballShape">Deformation (expected) <output id="ballShapeOut"></output></label><input type="range" id="ballShape" min="0" max="25" step="1" value="8"></div>
+  <div class="control"><label for="misalign">Projection displacement <output id="misalignOut"></output></label><input type="range" id="misalign" min="0" max="14" step=".25" value="2.5"></div>
+  <div class="control"><label for="occlusion">Additional hidden features <output id="occlusionOut"></output></label><input type="range" id="occlusion" min="0" max="65" step="1" value="8"></div>
+ </div>
+ <div class="buttons"><button id="goodPreset" class="primary" type="button">Perfect alignment</button><button id="failPreset" type="button">Introduce error</button><button id="posePreset" type="button">Change pose &amp; shape</button></div>
+ <div class="stats" aria-live="polite">
+ <div class="stat"><span class="value score" id="health">—</span><span class="label" id="healthLabel">Health score</span></div>
+ <div class="stat"><span class="value" id="rms">—</span><span class="label">RMS error (px)</span></div>
+ <div class="stat"><span class="value" id="matched">—</span><span class="label">Matched / expected</span></div>
+ <div class="stat"><span class="value" id="missing">—</span><span class="label">Unmatched expected</span></div>
+ </div>
+ <div class="score-track" aria-hidden="true"><span id="scoreBar"></span><i></i></div><div class="score-labels"><span>1</span><span>80 · pass threshold</span><span>100</span></div>
+ <p class="caption">This demo runs the Hungarian algorithm on synthetic 3D-projected points, with a 20 px matching gate and unmatched slots. Its example score is max(1, 100 − 4 × RMS − 55 × missing fraction), or 1 if nothing matches. The parameters and 80-point pass threshold are illustrative. The demo starts with ideal point coordinates rather than extracting them from the images.</p>
+</div>
+<div class="prose">
+<h3>Knowing when something is wrong</h3>
+<p>I wasn’t trying to automatically fix the map. A displacement in camera pixels doesn’t directly tell you how to adjust a projector. I wanted to know when someone needed to take a look.</p>
+<p>The algorithm also has limits: with enough error, dots can get matched to the wrong neighbors. That’s one reason the number of missing points matters alongside the RMS error.</p>
+</div>
+</section>
+
+<section id="validation" class="chapter">
+<div class="prose">
+<h2>Getting it out of R&amp;D</h2>
+<p>We tested it by deliberately moving things that shouldn’t move: nudging a projector or bumping the object. Then we looked at how the score changed and adjusted the weights until the numbers made sense. It ended up in production and was used daily.</p>
+<p>We’d tried a number of off-the-shelf solutions, but they generally expected the object to sit still. This was a different problem, and it was a lot of fun to work out.</p>
+</div>
+<div class="prose">
+<h3>What I would do differently today</h3>
+<p>Most of the challenge wasn’t figuring out how to get the most precise result possible. It was figuring out how precise we actually needed to be and how quickly we could get there. If I did this again, I’d spend more time automating the scoring and characterizing how it behaved across different conditions.</p>
+<h3>My contribution</h3>
+<p>I built most of the vision and scoring pipeline in Python and OpenCV, including the custom assignment solver. Another engineer led much of the digital twin and camera registration work. We developed and tested it together.</p>
+<p>Sometimes getting a better answer starts with figuring out what you should be comparing in the first place.</p>
+<p class="note" style="margin-top:18px">The interactive examples are independent recreations of the general mathematics, not the original source code or installation imagery.</p>
+</div>
+</section>
+<p style="padding:0 0 28px"><a class="back" href="index.html#work">← Back to selected work</a></p>
+</main>
+<footer class="footer"><span>Will Carlson · Creative technologist &amp; systems architect</span><a href="index.html">Portfolio home</a></footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, rad=d=>d*Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const rmsOf=arr=>arr.length?Math.sqrt(arr.reduce((s,x)=>s+x*x,0)/arr.length):null;
+const number=id=>Number($(id).value);
+const set=(id,value)=>{$(id).value=value};
+const color={bg:"#202827", grid:"#34413e", text:"#b9c3ba", ref:"#72bde8", obs:"#f1a35b", vector:"#7bd49b", missing:"#f17d71"};
+function setup(canvas){const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle=color.bg;ctx.fillRect(0,0,w,h);return {ctx,w,h}}
+function grid(ctx,w,h,step=30){ctx.strokeStyle=color.grid;ctx.lineWidth=.65;ctx.beginPath();for(let x=step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke()}
+function circle(ctx,x,y,r,fill,stroke=null){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}}
+function line(ctx,a,b,stroke,width=1){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+function arrow(ctx,a,b,stroke){const d=dist(a,b);if(d<.5)return;line(ctx,a,b,stroke,1.1);if(d>5){const t=Math.atan2(b.y-a.y,b.x-a.x);ctx.beginPath();ctx.moveTo(b.x-4*Math.cos(t-.55),b.y-4*Math.sin(t-.55));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-4*Math.cos(t+.55),b.y-4*Math.sin(t+.55));ctx.strokeStyle=stroke;ctx.stroke()}}
+function label(ctx,t,x,y,size=12,fill=color.text,align="left"){ctx.font=size+"px Arial";ctx.fillStyle=fill;ctx.textAlign=align;ctx.fillText(t,x,y)}
+// Deterministic synthetic model. No external services or source material.
+function hash(i){const n=Math.sin((i+1)*127.1+311.7)*43758.5453123;return n-Math.floor(n)}
+const points=Array.from({length:380},(_,i)=>{const y=1-2*(i+.5)/380,a=i*Math.PI*(3-Math.sqrt(5))+.16*(hash(i)-.5),r=Math.sqrt(1-y*y);return {x:r*Math.cos(a),y,z:r*Math.sin(a),id:i}});
+function model(q,pose,shape){const a=rad(pose),x=q.x*Math.cos(a)+q.z*Math.sin(a),z=-q.x*Math.sin(a)+q.z*Math.cos(a);const f=shape/100;return {x:x*(1+f*.8),y:q.y*(1-f*.9)+f*.15*x*z,z:z*(1+f*.25),id:q.id}}
+function project(q,w,h,move,scale=1){const distance=4.6, focal=530*scale, d=distance-q.z;return {x:w/2+move+focal*q.x/d,y:h/2-focal*q.y/d,id:q.id}}
+function ballPoints(w,h,pose,move,shape,scale=1){
+ return points.map(q=>model(q,pose,shape)).filter(q=>{const f=shape/100;return q.z>.26 && q.z/(1+f*.25)>.21}).map(q=>project(q,w,h,move,scale));
+}
+function ballBase(ctx,w,h,pose,move,shape,mode,scale=1){
+ const cx=w/2+move,cy=h/2,f=shape/100,rx=118*scale*(1+f*.8),ry=118*scale*(1-f*.9);
+ ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.clip();
+ const grad=ctx.createRadialGradient(cx-rx*.36,cy-ry*.44,rx*.04,cx,cy,rx*1.2);grad.addColorStop(0,mode==="reference"?"#304f60":"#b66a30");grad.addColorStop(.62,mode==="reference"?"#253d46":"#9a4e27");grad.addColorStop(1,mode==="reference"?"#16292e":"#4c2e22");ctx.fillStyle=grad;ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+ // Render familiar ball seams in the same pose as the features.
+ ctx.strokeStyle=mode==="reference"?"#6c9fb1":"#4e301e";ctx.lineWidth=mode==="reference"?1.1:2;
+ for(const [axis,shift] of [[0,0],[1,0],[1,Math.PI/2]]){
+   ctx.beginPath();let drawing=false;
+   for(let k=0;k<=180;k++){
+     const t=k*TAU/180;
+     const q=axis===0?{x:Math.cos(t),y:0,z:Math.sin(t)}:{x:Math.cos(shift)*Math.sin(t),y:Math.cos(t),z:Math.sin(shift)*Math.sin(t)};
+     const m=model(q,pose,shape);
+     if(m.z>.21){const p=project(m,w,h,move,scale);if(!drawing)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);drawing=true}else drawing=false;
+   }ctx.stroke();
+ }
+ ctx.restore();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.strokeStyle=mode==="reference"?"#729fb0":"#b57e51";ctx.lineWidth=1;ctx.stroke();
+}
+// Rectangular Hungarian algorithm: rows <= columns. Minimum sum cost.
+function hungarian(cost){
+ const n=cost.length;if(!n)return [];const m=cost[0].length;if(m<n)throw Error("assignment requires rows <= columns");
+ const u=new Float64Array(n+1),v=new Float64Array(m+1),p=new Int32Array(m+1),way=new Int32Array(m+1);
+ for(let i=1;i<=n;i++){
+  p[0]=i;let j0=0;const minv=new Float64Array(m+1).fill(Infinity),used=new Uint8Array(m+1);
+  do{used[j0]=1;const i0=p[j0];let delta=Infinity,j1=0;
+    for(let j=1;j<=m;j++)if(!used[j]){const cur=cost[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<delta){delta=minv[j];j1=j}}
+    for(let j=0;j<=m;j++){if(used[j]){u[p[j]]+=delta;v[j]-=delta}else minv[j]-=delta}j0=j1;
+  }while(p[j0]!==0);
+  do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0!==0);
+ }
+ const result=Array(n).fill(-1);for(let j=1;j<=m;j++)if(p[j])result[p[j]-1]=j-1;return result
+}
+function match(ref,obs,gate=20){const cost=ref.map(r=>[...obs.map(t=>{const d=dist(r,t);return d<=gate?d:1e6}),...ref.map(()=>gate+.01)]);return hungarian(cost).map((j,i)=>({r:ref[i],t:j>=0&&j<obs.length&&dist(ref[i],obs[j])<=gate?obs[j]:null}))}
+function drawHero(){
+ const c=$("heroCanvas"),mobile=window.matchMedia("(max-width:620px)").matches;c.width=mobile?460:960;c.height=mobile?248:330;const {ctx,w,h}=setup(c);grid(ctx,w,h,mobile?25:40);const a={x:mobile?114:250,y:mobile?115:159},b={x:mobile?346:710,y:mobile?115:159};
+ for(const [center,mode] of [[a,"reference"],[b,"observed"]]){
+  ctx.save();ctx.translate(center.x,center.y);if(mobile)ctx.scale(.73,.73);ctx.translate(-180,-150);ballBase(ctx,360,300,22,0,10,mode,1.05);const pts=ballPoints(360,300,22,0,10,1.05);
+  for(const p of pts){const t={x:p.x+3.6+2*Math.sin(p.y*.1),y:p.y+3*Math.sin(p.x*.07)};circle(ctx,p.x,p.y,mode==="reference"?1.8:1.4,mode==="reference"?color.ref:color.ref);
+    if(mode==="observed"){if(hash(p.id+77)>.075){circle(ctx,t.x,t.y,1.8,"#fff9e8");arrow(ctx,p,t,color.vector)}else circle(ctx,p.x,p.y,3,null,color.missing)}}
+  ctx.restore();
+ }
+ label(ctx,"SYNTHETIC REFERENCE",a.x,mobile?15:26,mobile?12:15,color.ref,"center");label(ctx,"PHYSICAL OBSERVATION",b.x,mobile?15:26,mobile?12:15,"#fff9e8","center");
+ if(mobile){arrow(ctx,{x:212,y:115},{x:248,y:115},color.vector);label(ctx,"Same instant · matched camera pose",230,234,13,color.text,"center");return;}
+ label(ctx,"Matched camera pose",480,130,14,color.text,"center");arrow(ctx,{x:412,y:155},{x:548,y:155},color.vector);
+ label(ctx,"Same instant",480,180,13,color.text,"center");label(ctx,"Expected dot positions",a.x,312,13,color.text,"center");label(ctx,"Residuals and missing dots",b.x,312,13,color.text,"center")
+}
+// Sobel demo raster and centroid. Edge weights are actual L1 Sobel magnitude.
+function updateSobel(){const dx=number("dotX"),dy=number("dotY"),soft=number("dotBlur"),n=25,mid=(n-1)/2,cx=mid+dx,cy=mid+dy;
+ $("dotXOut").textContent=dx.toFixed(2)+" px";$("dotYOut").textContent=dy.toFixed(2)+" px";$("dotBlurOut").textContent=soft.toFixed(2)+" px";
+ const img=Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>Math.round(255/(1+Math.exp((Math.hypot(x-cx,y-cy)-4.1)/soft*2)))));
+ const sx=[[-1,0,1],[-2,0,2],[-1,0,1]],sy=[[-1,-2,-1],[0,0,0],[1,2,1]],mag=Array.from({length:n},()=>Array(n).fill(0));let wsum=0,xsum=0,ysum=0,max=0;
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){let gx=0,gy=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){gx+=img[y+j][x+i]*sx[j+1][i+1];gy+=img[y+j][x+i]*sy[j+1][i+1]}const g=Math.abs(gx)+Math.abs(gy);mag[y][x]=g;max=Math.max(max,g);wsum+=g;xsum+=g*x;ysum+=g*y}
+ const est={x:xsum/wsum,y:ysum/wsum};
+ for(const [id,data,den] of [["sobelInput",img,255],["sobelGrad",mag,max],["sobelCenter",img,255]]){const {ctx,w,h}=setup($(id)),s=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=data[y][x]/den,gray=Math.round(f*255);ctx.fillStyle="rgb("+gray+","+gray+","+gray+")";ctx.fillRect(x*s,y*s,s,s)}
+ ctx.strokeStyle="#ffffff24";ctx.lineWidth=.55;ctx.beginPath();for(let k=1;k<n;k++){ctx.moveTo(k*s,0);ctx.lineTo(k*s,h);ctx.moveTo(0,k*s);ctx.lineTo(w,k*s)}ctx.stroke();
+ if(id==="sobelCenter"){const ex=(est.x+.5)*s,ey=(est.y+.5)*s;line(ctx,{x:ex-20,y:ey},{x:ex+20,y:ey},"#7bd49b",2);line(ctx,{x:ex,y:ey-20},{x:ex,y:ey+20},"#7bd49b",2);circle(ctx,ex,ey,5,null,"#7bd49b")}
+ }
+ $("dotEstimate").textContent=(est.x-mid).toFixed(2)+", "+(est.y-mid).toFixed(2);$("dotError").textContent=Math.hypot(est.x-cx,est.y-cy).toFixed(3);
+}
+function updateAlignment(){
+ const turn=number("ballTurn"),move=number("ballMove"),shape=number("ballShape"),error=number("misalign"),occl=number("occlusion");
+ $("ballTurnOut").textContent=turn+"°";$("ballMoveOut").textContent=move+" px";$("ballShapeOut").textContent=shape+"%";$("misalignOut").textContent=error.toFixed(2)+" px";$("occlusionOut").textContent=occl+"%";
+ const viewScale=.77,ref=ballPoints(360,300,turn,move,shape,viewScale);
+ const obs=ref.filter(p=>hash(p.id+810)>=occl/100).map(p=>({x:p.x+error*(.75+.25*Math.sin(p.y*.038)),y:p.y+error*(.42+.27*Math.cos(p.x*.049)),id:p.id})).sort((a,b)=>hash(a.id+133)-hash(b.id+133));
+ const pairs=match(ref,obs),good=pairs.filter(p=>p.t),missing=ref.length-good.length,rms=rmsOf(good.map(p=>dist(p.r,p.t))),score=rms===null?1:Math.round(clamp(100-4*rms-55*missing/ref.length,1,100)*10)/10,pass=score>=80;
+ for(const [id,mode] of [["refView","reference"],["testView","observed"],["matchView","match"]]){
+  const {ctx,w,h}=setup($(id));grid(ctx,w,h);ballBase(ctx,w,h,turn,move,shape,mode==="observed"?"observed":"reference",viewScale);
+  if(mode==="reference")for(const p of ref)circle(ctx,p.x,p.y,2,"#f6f8f2");
+  if(mode==="observed")for(const p of obs)circle(ctx,p.x,p.y,2,"#fffdf2");
+  if(mode==="match"){for(const p of pairs){circle(ctx,p.r.x,p.r.y,1.8,color.ref);if(p.t){circle(ctx,p.t.x,p.t.y,1.8,color.obs);arrow(ctx,p.t,p.r,color.vector)}else circle(ctx,p.r.x,p.r.y,4,null,color.missing)}}
+ }
+ $("health").textContent=score.toFixed(1);$("health").className="value score "+(pass?"pass":"fail");$("healthLabel").textContent=pass?"PASS · health score":"FAIL · health score";$("rms").textContent=rms===null?"—":rms.toFixed(2);$("matched").textContent=good.length+" / "+ref.length;$("missing").textContent=missing+" ("+(100*missing/ref.length).toFixed(0)+"%)";$("scoreBar").style.width=((score-1)/99*100)+"%";$("scoreBar").style.backgroundColor=pass?"#276d46":"#a9442c";
+}
+let scheduled=false;
+function queueAlignment(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;updateAlignment()})}}
+["dotX","dotY","dotBlur"].forEach(id=>$(id).addEventListener("input",updateSobel));
+["ballTurn","ballMove","ballShape","misalign","occlusion"].forEach(id=>$(id).addEventListener("input",queueAlignment));
+$("goodPreset").addEventListener("click",()=>{set("misalign",0);set("occlusion",0);updateAlignment()});
+$("failPreset").addEventListener("click",()=>{set("misalign",12);set("occlusion",36);updateAlignment()});
+$("posePreset").addEventListener("click",()=>{set("ballTurn",number("ballTurn")>0?-45:45);set("ballMove",number("ballMove")>0?-40:40);set("ballShape",number("ballShape")>14?4:22);updateAlignment()});
+drawHero();window.matchMedia("(max-width:620px)").addEventListener("change",drawHero);updateSobel();updateAlignment();
+</script>
+<noscript><p style="margin:15px auto;max-width:760px">JavaScript is needed for the interactive examples. The full case study and equations are available above.</p></noscript>
+</body>
+</html>
